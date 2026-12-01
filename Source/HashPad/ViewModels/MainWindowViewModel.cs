@@ -137,6 +137,7 @@ public class MainWindowViewModel : ObservableObject
 		}
 
 		yield return HashType.Md5;
+		yield return HashType.Crc32;
 	}
 
 	public MainWindowViewModel(params HashType[] types)
