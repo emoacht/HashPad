@@ -86,4 +86,8 @@
     </Page>
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="HashPad.Test" />
+  </ItemGroup>
+
 </Project>
