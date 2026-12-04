@@ -111,6 +111,13 @@ public class MainWindowViewModel : ObservableObject
 	}
 	private bool _canUpdateApp = true;
 
+	public string UpdateAppMessage
+	{
+		get => _updateAppMessage;
+		private set => SetProperty(ref _updateAppMessage, value);
+	}
+	private string _updateAppMessage;
+
 	#endregion
 
 	public IReadOnlyCollection<HashViewModel> Hashes { get; }
@@ -369,9 +376,11 @@ public class MainWindowViewModel : ObservableObject
 		{
 			CanUpdateApp = false;
 
-			await Task.WhenAll(
-				Task.Delay(TimeSpan.FromSeconds(2)),
-				StoreHelper.ProceedUpdateAsync(Application.Current.MainWindow));
+			var updateTask = StoreHelper.ProceedUpdateAsync(Application.Current.MainWindow);
+			await Task.WhenAll(Task.Delay(TimeSpan.FromSeconds(2)), updateTask);
+
+			var (_, message) = await updateTask;
+			UpdateAppMessage = message;
 		}
 		finally
 		{

@@ -47,13 +47,16 @@ internal static class StoreHelper
 	/// Proceeds to download and install updated packages.
 	/// </summary>
 	/// <param name="window">Owner window</param>
-	/// <returns>True if successfully finished downloading and installing</returns>
-	public static async Task<bool> ProceedUpdateAsync(Window window)
+	/// <returns>
+	/// <para>success: True if successfully finished downloading and installing</para>
+	/// <para>message: Information on downloading or installing</para>
+	/// </returns>
+	public static async Task<(bool success, string message)> ProceedUpdateAsync(Window window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
 
 		if (!PlatformInfo.IsPackaged || !NetworkInterface.GetIsNetworkAvailable())
-			return false;
+			return (false, null);
 
 		var context = StoreContext.GetDefault();
 
@@ -61,16 +64,16 @@ internal static class StoreHelper
 		{
 			var updates = await context.GetAppAndOptionalStorePackageUpdatesAsync();
 			if (updates.Count == 0)
-				return false;
+				return (false, null);
 
 			SetOwnerWindow(context, window);
 
 			var result = await context.RequestDownloadAndInstallStorePackageUpdatesAsync(updates);
-			return (result.OverallState == StorePackageUpdateState.Completed);
+			return ((result.OverallState is StorePackageUpdateState.Completed), result.OverallState.ToString());
 		}
-		catch
+		catch (Exception ex)
 		{
-			return false;
+			return (false, ex.HResult.ToString());
 		}
 	}
 
