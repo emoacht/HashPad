@@ -1,6 +1,6 @@
 ﻿using System;
-using System.ComponentModel;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -111,37 +111,65 @@ public class MainWindowViewModel : ObservableObject
 	}
 	private bool _canUpdateApp = true;
 
+	public string UpdateAppMessage
+	{
+		get => _updateAppMessage;
+		private set => SetProperty(ref _updateAppMessage, value);
+	}
+	private string _updateAppMessage;
+
 	#endregion
 
 	public IReadOnlyCollection<HashViewModel> Hashes { get; }
 
 	public Settings Settings { get; } = new();
 
-	public MainWindowViewModel() : this(EnumerateHashTypes().ToArray())
+	public MainWindowViewModel() : this(GetHashTypes())
 	{ }
 
-	private static IEnumerable<HashType> EnumerateHashTypes()
+	private static IReadOnlyList<HashType> GetHashTypes()
 	{
-		yield return HashType.Sha1;
-		yield return HashType.Sha2_256;
-		yield return HashType.Sha2_384;
-		yield return HashType.Sha2_512;
+		var types = new List<HashType>(9);
+		void Add(HashType type) => types.Add(type);
+		void CheckThenAdd(HashType type)
+		{
+			try
+			{
+				using var algorithm = type.GetAlgorithm();
+				Add(type);
+			}
+			catch (Exception)
+			{
+				// TargetInvocationException will be thrown if the algorithm was used with FIPS mode enabled,
+				// but is not FIPS compatible.
+				// https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.md5.create 
+				Trace.WriteLine($"{type.ToNameString()} is not allowed.");
+			}
+		}
+
+		CheckThenAdd(HashType.Sha1); // 1
+		Add(HashType.Sha2_256); // 2
+		Add(HashType.Sha2_384); // 3
+		Add(HashType.Sha2_512); // 4
 
 		// SHA-3 algorithms are supported by the OS on Windows 11 24H2 or greater.
 		// https://learn.microsoft.com/en-us/windows/whats-new/whats-new-windows-11-version-24h2#sha-3-support
 		if (OsVersion.Is11Build26100OrGreater)
 		{
-			yield return HashType.Sha3_256;
-			yield return HashType.Sha3_384;
-			yield return HashType.Sha3_512;
+			Add(HashType.Sha3_256); // 5
+			Add(HashType.Sha3_384); // 6
+			Add(HashType.Sha3_512); // 7
 		}
 
-		yield return HashType.Md5;
+		CheckThenAdd(HashType.Md5); // 8
+		Add(HashType.Crc_32); // 9
+
+		return types;
 	}
 
-	public MainWindowViewModel(params HashType[] types)
+	public MainWindowViewModel(IReadOnlyCollection<HashType> types)
 	{
-		if (types is not { Length: > 0 })
+		if (types is not { Count: > 0 })
 			throw new ArgumentNullException(nameof(types));
 
 		Hashes = types.Select(x => new HashViewModel(x)).ToArray();
@@ -369,9 +397,11 @@ public class MainWindowViewModel : ObservableObject
 		{
 			CanUpdateApp = false;
 
-			await Task.WhenAll(
-				Task.Delay(TimeSpan.FromSeconds(2)),
-				StoreHelper.ProceedUpdateAsync(Application.Current.MainWindow));
+			var updateTask = StoreHelper.ProceedUpdateAsync(Application.Current.MainWindow);
+			await Task.WhenAll(Task.Delay(TimeSpan.FromSeconds(2)), updateTask);
+
+			var (_, message) = await updateTask;
+			UpdateAppMessage = message;
 		}
 		finally
 		{

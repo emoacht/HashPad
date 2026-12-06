@@ -7,6 +7,7 @@ namespace HashPad.Models;
 public enum HashType
 {
 	None = 0,
+	Crc_32,
 	Md5,
 	Sha1,
 	Sha2_256,
@@ -28,6 +29,7 @@ internal static class HashTypeHelper
 	{
 		return type switch
 		{
+			HashType.Crc_32 => "CRC",
 			HashType.Md5 => "MD5",
 			HashType.Sha1 => "SHA-1",
 			HashType.Sha2_256 or
@@ -44,6 +46,7 @@ internal static class HashTypeHelper
 	{
 		return type switch
 		{
+			HashType.Crc_32 => Crc32.Create(),
 			HashType.Md5 => MD5.Create(),
 			HashType.Sha1 => SHA1.Create(),
 			HashType.Sha2_256 => SHA256.Create(),
@@ -58,7 +61,8 @@ internal static class HashTypeHelper
 
 	public static int GetBitArrayLength(this HashType type)
 	{
-		// MD5:      128b -> 16B -> 32
+		// CRC_32:    32b -> 4B -> 8
+		// Md5:      128b -> 16B -> 32
 		// Sha1:     160b -> 20B -> 40
 		// Sha2_256: 256b -> 32B -> 64
 		// Sha2_384: 384b -> 48B -> 96
@@ -69,6 +73,7 @@ internal static class HashTypeHelper
 
 		return type switch
 		{
+			HashType.Crc_32 => 32,
 			HashType.Md5 => 128,
 			HashType.Sha1 => 160,
 			HashType.Sha2_256 => 256,

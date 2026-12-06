@@ -556,10 +556,24 @@
 							</Run.InputBindings>
 						</Run>
 					</TextBlock>
-					<Button Style="{StaticResource TextButtonStyle}"
-							Content="{x:Static properties:Resources.Update}"
-							Visibility="{Binding IsUpdateAppAvailable, Converter={StaticResource BooleanToVisibilityConverterKey}}"
-							Command="{Binding UpdateAppCommand}"/>
+					<StackPanel Orientation="Horizontal"
+								Visibility="{Binding IsUpdateAppAvailable, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverterKey}}">
+						<Button Style="{StaticResource TextButtonStyle}"
+								Content="{x:Static properties:Resources.Update}"
+								Command="{Binding UpdateAppCommand}"/>
+						<TextBlock Text="{Binding UpdateAppMessage, Mode=OneWay, StringFormat={} - {0}}">
+							<TextBlock.Style>
+								<Style TargetType="{x:Type TextBlock}">
+									<Setter Property="Visibility" Value="Visible"/>
+									<Style.Triggers>
+										<DataTrigger Binding="{Binding UpdateAppMessage}" Value="{x:Null}">
+											<Setter Property="Visibility" Value="Collapsed"/>
+										</DataTrigger>
+									</Style.Triggers>
+								</Style>
+							</TextBlock.Style>
+						</TextBlock>
+					</StackPanel>
 				</StackPanel>
 			</Grid>
 		</Grid>
