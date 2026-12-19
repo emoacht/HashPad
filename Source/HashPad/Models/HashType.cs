@@ -94,7 +94,7 @@ internal static class HashTypeHelper
 
 	public static bool TryGetHashType(int hexStringLength, bool preferSha3, out HashType type)
 	{
-		type = Enum.GetValues(typeof(HashType)).Cast<HashType>()
+		type = Enum.GetValues<HashType>()
 			.Where(x => !preferSha3 || (x is not (HashType.Sha2_256 or HashType.Sha2_384 or HashType.Sha2_512)))
 			.FirstOrDefault(x => x.GetHexStringLength() == hexStringLength);
 
