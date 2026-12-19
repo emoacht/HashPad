@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "HashPad.WinUI (Unpackaged)": {
+      "commandName": "Project",
+      "nativeDebugging": false
+    }
+  }
+}

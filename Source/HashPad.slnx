@@ -1,5 +1,17 @@
 <Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="ARM64" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
   <Project Path="HashPad.Test/HashPad.Test.csproj" />
-  <Project Path="HashPad/HashPad.csproj" />
+  <Project Path="HashPad.WinUI/HashPad.WinUI.csproj">
+    <Platform Solution="*|Any CPU" Project="x64" />
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+    <Platform Solution="*|x86" Project="x86" />
+  </Project>
+  <Project Path="HashPad.Wpf/HashPad.Wpf.csproj" />
   <Project Path="IconImage/IconImage.csproj" Id="ff649d56-8e56-4a34-812b-0455d1a4a616" />
 </Solution>
