@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="HashPad.Test/HashPad.Test.csproj" />
-  <Project Path="HashPad/HashPad.csproj" />
+  <Project Path="HashPad.WinUI/HashPad.WinUI.csproj" />
+  <Project Path="HashPad.Wpf/HashPad.Wpf.csproj" />
   <Project Path="IconImage/IconImage.csproj" Id="ff649d56-8e56-4a34-812b-0455d1a4a616" />
 </Solution>
