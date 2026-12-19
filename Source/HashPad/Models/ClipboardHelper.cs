@@ -12,7 +12,7 @@ internal static class ClipboardHelper
 		if (!Clipboard.ContainsText(TextDataFormat.Text))
 			return false;
 
-		var buffer = Clipboard.GetText()?.Replace('-', (char)0).Trim();
+		var buffer = Clipboard.GetText()?.Replace("-", string.Empty).Trim();
 		if (string.IsNullOrEmpty(buffer))
 			return false;
 
