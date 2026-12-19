@@ -2,11 +2,9 @@
 using System.Diagnostics;
 using System.Net.NetworkInformation;
 using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Interop;
+using Microsoft.UI;
 using Windows.Networking.Connectivity;
 using Windows.Services.Store;
-using WinRT.Interop;
 
 namespace HashPad.Models;
 
@@ -46,14 +44,15 @@ internal static class StoreHelper
 	/// <summary>
 	/// Proceeds to download and install updated packages.
 	/// </summary>
-	/// <param name="window">Owner window</param>
+	/// <param name="windowId">Identifier for owner window</param>
 	/// <returns>
 	/// <para>success: True if successfully finished downloading and installing</para>
 	/// <para>message: Information on downloading or installing</para>
 	/// </returns>
-	public static async Task<(bool success, string message)> ProceedUpdateAsync(Window window)
+	// Changed for migration.
+	public static async Task<(bool success, string message)> ProceedUpdateAsync(WindowId windowId)
 	{
-		ArgumentNullException.ThrowIfNull(window);
+		ArgumentNullException.ThrowIfNull(windowId);
 
 		if (!PlatformInfo.IsPackaged || !NetworkInterface.GetIsNetworkAvailable())
 			return (false, null);
@@ -66,7 +65,7 @@ internal static class StoreHelper
 			if (updates.Count == 0)
 				return (false, null);
 
-			SetOwnerWindow(context, window);
+			SetOwnerWindow(context, windowId);
 
 			var result = await context.RequestDownloadAndInstallStorePackageUpdatesAsync(updates);
 			return ((result.OverallState is StorePackageUpdateState.Completed), result.OverallState.ToString());
@@ -77,9 +76,10 @@ internal static class StoreHelper
 		}
 	}
 
-	private static void SetOwnerWindow(StoreContext context, Window window)
+	// Changed for migration.
+	private static void SetOwnerWindow(StoreContext context, WindowId windowId)
 	{
-		var handle = new WindowInteropHelper(window).Handle;
-		InitializeWithWindow.Initialize(context, handle);
+		nint handle = Win32Interop.GetWindowFromWindowId(windowId);
+		WinRT.Interop.InitializeWithWindow.Initialize(context, handle);
 	}
 }

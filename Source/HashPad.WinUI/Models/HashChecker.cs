@@ -23,56 +23,61 @@ internal class HashChecker
 	#region Base
 
 	private static readonly TimeSpan _progressInterval = TimeSpan.FromMilliseconds(100);
-	private const uint COR_E_OBJECTDISPOSED = 0x80131622;
 
+	// Changed for migration.
 	private static async Task<string> ComputeHashAsync(Stream stream, HashAlgorithm algorithm, IProgress<StreamProgress> progress, CancellationToken cancellationToken)
 	{
 		if (0 < stream.Position)
 			stream.Seek(0, SeekOrigin.Begin);
 
-		var computeTask = Task.Run(() => ComputeHash(stream, algorithm));
+		long totalLength = stream.Length;
+		long position = 0;
 
-		var progressTask = Task.Run(async () =>
+		var computeTask = Task.Run(async () =>
 		{
-			while (stream.Position < stream.Length)
-			{
-				try
-				{
-					await Task.Delay(_progressInterval, cancellationToken);
-				}
-				catch (TaskCanceledException)
-				{
-					// Close the stream to stop compute task.
-					stream.Close();
-				}
+			cancellationToken.ThrowIfCancellationRequested();
 
-				progress?.Report(new StreamProgress(position: stream.Position, length: stream.Length));
+			var buffer = new byte[81920];
+
+			while (true)
+			{
+				int readLength = await stream.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false);
+				if (readLength <= 0)
+					break;
+
+				algorithm.TransformBlock(buffer, 0, readLength, null, 0);
+				Interlocked.Add(ref position, readLength);
 			}
-		}, cancellationToken);
+
+			algorithm.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
+			return Convert.ToHexString(algorithm.Hash);
+		});
+
+		// Wait for compute task to complete while reporting progress.
+		while (!computeTask.IsCompleted)
+		{
+			await Task.WhenAny(computeTask, Task.Delay(_progressInterval));
+			progress?.Report(new StreamProgress(position: Interlocked.Read(ref position), totalLength));
+		}
 
 		try
 		{
-			// Wait for both tasks to complete.
-			// If compute task completes, progress task will stop when it finds compute task completed
-			// by checking the position of stream.
-			// If progress task is canceled, a TaskCanceledException will be thrown. It will trigger
-			// closure of stream so as to make compute task stop with an ObjectDisposedException.
-			await Task.WhenAll(computeTask, progressTask);
+			// Compute task has already completed, cancelled, or faulted.
+			// This await retrieves the outcome (hash value) or re-throws the exception from
+			// compute task. CancellationToken.ThrowIfCancellationRequested throws OperationCanceledException,
+			// and Stream.ReadAsync may throw TaskCanceledException which inherits OperationCanceledException.
+			// So cancellation can be caught with OperationCanceledException.
+			var value = await computeTask;
+
+			progress?.Report(new StreamProgress(position: position, totalLength));
+
+			return value;
 		}
-		catch (ObjectDisposedException ode) when ((uint)ode.HResult is COR_E_OBJECTDISPOSED)
+		finally
 		{
-			throw new OperationCanceledException("Computing hash value is cancelled.", ode, cancellationToken);
+			// Reset algorithm. This is particularly important when cancelled, or faulted.
+			algorithm.Initialize();
 		}
-
-		return await computeTask;
-	}
-
-	private static string ComputeHash(Stream stream, HashAlgorithm algorithm)
-	{
-		var hashBytes = algorithm.ComputeHash(stream);
-		var hashString = BitConverter.ToString(hashBytes).Replace("-", "");
-
-		return hashString;
 	}
 
 	#endregion

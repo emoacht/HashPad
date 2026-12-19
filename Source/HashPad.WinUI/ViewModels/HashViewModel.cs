@@ -1,14 +1,18 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.UI.Dispatching;
 
 using HashPad.Models;
 
 namespace HashPad.ViewModels;
 
-public class HashViewModel : ObservableObject
+public partial class HashViewModel : ObservableObject
 {
 	#region Property
 
@@ -23,39 +27,55 @@ public class HashViewModel : ObservableObject
 	}
 	private string _hashValue;
 
+	// Changed for migration.
 	public bool IsTarget
 	{
 		get => _isTarget;
-		set => SetProperty(ref _isTarget, value);
+		set
+		{
+			if (SetProperty(ref _isTarget, value) && value)
+				IsVisible = true;
+		}
 	}
 	private bool _isTarget;
 
-	public bool IsReading
-	{
-		get => _isReading;
-		private set => SetProperty(ref _isReading, value);
-	}
-	private bool _isReading;
+	// Changed for migration.
+	[ObservableProperty]
+	public partial bool IsReading { get; private set; }
 
-	public double ProgressRate
-	{
-		get => _progressRate;
-		private set => SetProperty(ref _progressRate, value);
-	}
-	private double _progressRate;
+	// Changed for migration.
+	[ObservableProperty]
+	public partial double ProgressRate { get; private set; }
 
 	internal bool HasRead => !string.IsNullOrEmpty(HashValue);
 
-	public bool HasMatch
+	// Changed for migration.
+	[ObservableProperty]
+	public partial bool HasMatch { get; set; }
+
+	// Added for migration.
+	public bool IsVisible
 	{
-		get => _hasMatch;
-		set => SetProperty(ref _hasMatch, value);
+		get => _isVisible;
+		set
+		{
+			if (SetProperty(ref _isVisible, value) && !value)
+				IsTarget = false;
+		}
 	}
-	private bool _hasMatch;
+	private bool _isVisible;
 
 	#endregion
 
-	public HashViewModel(HashType hashType) => this.HashType = hashType;
+	// Added for migration.
+	private readonly DispatcherQueue _queue;
+
+	// Changed for migration.
+	public HashViewModel(DispatcherQueue queue, HashType hashType)
+	{
+		this._queue = queue ?? throw new ArgumentNullException(nameof(queue));
+		this.HashType = hashType;
+	}
 
 	internal async Task ComputeAsync(Stream stream, CancellationToken cancellationToken)
 	{
@@ -81,9 +101,18 @@ public class HashViewModel : ObservableObject
 		}
 	}
 
+	// Changed for migration.
 	internal void Compare(string expectedValue)
 	{
-		HasMatch = !string.IsNullOrEmpty(HashValue) && HashValue.Equals(expectedValue, StringComparison.OrdinalIgnoreCase);
+		var hasMatch = !string.IsNullOrEmpty(HashValue) && HashValue.Equals(expectedValue, StringComparison.OrdinalIgnoreCase);
+		if (_queue.HasThreadAccess)
+		{
+			HasMatch = hasMatch;
+		}
+		else
+		{
+			_queue.TryEnqueue(() => HasMatch = hasMatch);
+		}
 	}
 
 	internal void Update()
@@ -95,5 +124,29 @@ public class HashViewModel : ObservableObject
 	{
 		HashValue = string.Empty;
 		HasMatch = false;
+	}
+}
+
+// Added for migration.
+[WinRT.GeneratedBindableCustomProperty]
+public partial class HashViewModelGroup : ObservableObject
+{
+	public string Name { get; }
+	public ObservableCollection<HashViewModel> Items { get; }
+
+	[ObservableProperty]
+	public partial bool IsExpanded { get; set; }
+
+	public HashViewModelGroup(string name, IEnumerable<HashViewModel> items)
+	{
+		Name = name;
+		Items = new ObservableCollection<HashViewModel>(items);
+		IsExpanded = Items.Any(x => x.IsVisible);
+	}
+
+	partial void OnIsExpandedChanged(bool value)
+	{
+		foreach (var item in Items)
+			item.IsVisible = value;
 	}
 }

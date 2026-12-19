@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
-using IWshRuntimeLibrary;
-using File = System.IO.File;
+
+using HashPad.Models.Shell;
 
 namespace HashPad.Models;
 
@@ -26,6 +26,7 @@ internal static class ShortcutHelper
 	private static string GetShortcutPath(string name) =>
 		Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SendTo), $"{name}.lnk");
 
+	// Changed for migration.
 	public static bool Exists()
 	{
 		var (name, executablePath, aliasPath) = GetNamePaths();
@@ -34,27 +35,32 @@ internal static class ShortcutHelper
 		if (!File.Exists(shortcutPath))
 			return false;
 
-		var shell = new WshShell();
-		var shortcut = (IWshShortcut)shell.CreateShortcut(shortcutPath);
-		return (shortcut.TargetPath == (aliasPath ?? executablePath));
+		var shortcut = new ShellShortcut();
+		shortcut.Load(shortcutPath);
+		return string.Equals(shortcut.TargetPath, (aliasPath ?? executablePath), StringComparison.OrdinalIgnoreCase);
 	}
 
+	// Changed for migration.
 	public static void Create()
 	{
 		var (name, executablePath, aliasPath) = GetNamePaths();
+		var shortcutPath = GetShortcutPath(name);
 
-		var shell = new WshShell();
-		var shortcut = (IWshShortcut)shell.CreateShortcut(GetShortcutPath(name));
-		shortcut.Description = name;
-		shortcut.TargetPath = (aliasPath ?? executablePath);
-		shortcut.IconLocation = executablePath;
-		shortcut.Save();
+		var shortcut = new ShellShortcut
+		{
+			Description = name,
+			TargetPath = (aliasPath ?? executablePath),
+			IconLocation = (executablePath, 0)
+		};
+		shortcut.Save(shortcutPath);
 	}
 
+	// Changed for migration.
 	public static void Remove()
 	{
 		var (name, _, _) = GetNamePaths();
+		var shortcutPath = GetShortcutPath(name);
 
-		File.Delete(GetShortcutPath(name));
+		File.Delete(shortcutPath);
 	}
 }

@@ -22,7 +22,7 @@ namespace HashPad.Properties {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public class Resources {
+    internal class Resources {
         
         private static global::System.Resources.ResourceManager resourceMan;
         
@@ -36,7 +36,7 @@ namespace HashPad.Properties {
         ///   Returns the cached ResourceManager instance used by this class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        public static global::System.Resources.ResourceManager ResourceManager {
+        internal static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
                     global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("HashPad.Properties.Resources", typeof(Resources).Assembly);
@@ -51,7 +51,7 @@ namespace HashPad.Properties {
         ///   resource lookups using this strongly typed resource class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        public static global::System.Globalization.CultureInfo Culture {
+        internal static global::System.Globalization.CultureInfo Culture {
             get {
                 return resourceCulture;
             }
@@ -63,7 +63,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Browse.
         /// </summary>
-        public static string Browse {
+        internal static string Browse {
             get {
                 return ResourceManager.GetString("Browse", resourceCulture);
             }
@@ -72,7 +72,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Compute Hash Value.
         /// </summary>
-        public static string Compute {
+        internal static string Compute {
             get {
                 return ResourceManager.GetString("Compute", resourceCulture);
             }
@@ -81,7 +81,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Expected Value.
         /// </summary>
-        public static string ExpectedValue {
+        internal static string ExpectedValue {
             get {
                 return ResourceManager.GetString("ExpectedValue", resourceCulture);
             }
@@ -90,7 +90,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to File Path.
         /// </summary>
-        public static string FilePath {
+        internal static string FilePath {
             get {
                 return ResourceManager.GetString("FilePath", resourceCulture);
             }
@@ -99,7 +99,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Add to &apos;Send to&apos;.
         /// </summary>
-        public static string JumpAdd {
+        internal static string JumpAdd {
             get {
                 return ResourceManager.GetString("JumpAdd", resourceCulture);
             }
@@ -108,7 +108,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Add to &apos;Send to&apos; of Explorer&apos;s context menu.
         /// </summary>
-        public static string JumpAddDescription {
+        internal static string JumpAddDescription {
             get {
                 return ResourceManager.GetString("JumpAddDescription", resourceCulture);
             }
@@ -117,7 +117,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Remove from &apos;Send to&apos;.
         /// </summary>
-        public static string JumpRemove {
+        internal static string JumpRemove {
             get {
                 return ResourceManager.GetString("JumpRemove", resourceCulture);
             }
@@ -126,7 +126,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Remove from &apos;Send to&apos; of Explorer&apos;s context menu.
         /// </summary>
-        public static string JumpRemoveDescription {
+        internal static string JumpRemoveDescription {
             get {
                 return ResourceManager.GetString("JumpRemoveDescription", resourceCulture);
             }
@@ -135,7 +135,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to License.
         /// </summary>
-        public static string License {
+        internal static string License {
             get {
                 return ResourceManager.GetString("License", resourceCulture);
             }
@@ -144,7 +144,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to https://github.com/emoacht/HashPad/blob/master/License.md.
         /// </summary>
-        public static string LicenseUrl {
+        internal static string LicenseUrl {
             get {
                 return ResourceManager.GetString("LicenseUrl", resourceCulture);
             }
@@ -153,7 +153,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Match!.
         /// </summary>
-        public static string Match {
+        internal static string Match {
             get {
                 return ResourceManager.GetString("Match", resourceCulture);
             }
@@ -162,7 +162,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Add to &apos;Send to&apos; of Explorer&apos;s context menu.
         /// </summary>
-        public static string MenuAdd {
+        internal static string MenuAdd {
             get {
                 return ResourceManager.GetString("MenuAdd", resourceCulture);
             }
@@ -171,7 +171,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Compute hash value automatically after file path is filled.
         /// </summary>
-        public static string MenuCompute {
+        internal static string MenuCompute {
             get {
                 return ResourceManager.GetString("MenuCompute", resourceCulture);
             }
@@ -180,7 +180,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Prefer SHA-3 over SHA-2 when detecting hash algorithm.
         /// </summary>
-        public static string MenuPrefer {
+        internal static string MenuPrefer {
             get {
                 return ResourceManager.GetString("MenuPrefer", resourceCulture);
             }
@@ -189,7 +189,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Read clipboard automatically before computing hash value.
         /// </summary>
-        public static string MenuRead {
+        internal static string MenuRead {
             get {
                 return ResourceManager.GetString("MenuRead", resourceCulture);
             }
@@ -198,7 +198,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Read Clipboard.
         /// </summary>
-        public static string Read {
+        internal static string Read {
             get {
                 return ResourceManager.GetString("Read", resourceCulture);
             }
@@ -207,7 +207,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Site.
         /// </summary>
-        public static string Site {
+        internal static string Site {
             get {
                 return ResourceManager.GetString("Site", resourceCulture);
             }
@@ -216,7 +216,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to https://github.com/emoacht/HashPad.
         /// </summary>
-        public static string SiteUrl {
+        internal static string SiteUrl {
             get {
                 return ResourceManager.GetString("SiteUrl", resourceCulture);
             }
@@ -225,7 +225,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Stop.
         /// </summary>
-        public static string Stop {
+        internal static string Stop {
             get {
                 return ResourceManager.GetString("Stop", resourceCulture);
             }
@@ -234,7 +234,7 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Update.
         /// </summary>
-        public static string Update {
+        internal static string Update {
             get {
                 return ResourceManager.GetString("Update", resourceCulture);
             }

@@ -1,6 +1,6 @@
-﻿using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
+﻿using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 
 namespace HashPad.Views.Controls;
 
@@ -21,6 +21,8 @@ public class TextBoxProperty
 			typeof(TextBoxProperty),
 			new PropertyMetadata(false, OnSelectAllOnFocusPropertyChanged));
 
+	// Changed for migration.
+	[WinRT.DynamicWindowsRuntimeCast(typeof(TextBox))]
 	private static void OnSelectAllOnFocusPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		if (d is not TextBox textBox)
@@ -28,23 +30,23 @@ public class TextBoxProperty
 
 		if ((bool)e.NewValue)
 		{
-			textBox.PreviewMouseDown += OnPreviewMouseDown;
+			textBox.PointerPressed += OnPointerPressed;
 			textBox.GotFocus += OnGotFocus;
 		}
 		else
 		{
-			textBox.PreviewMouseDown -= OnPreviewMouseDown;
+			textBox.PointerPressed -= OnPointerPressed;
 			textBox.GotFocus -= OnGotFocus;
 		}
 
-		static void OnPreviewMouseDown(object sender, MouseButtonEventArgs e)
+		static void OnPointerPressed(object sender, PointerRoutedEventArgs e)
 		{
 			var textBox = (TextBox)sender;
-			if (textBox.IsKeyboardFocusWithin)
+			if (textBox.FocusState != FocusState.Unfocused)
 				return;
 
 			// Trigger GotFocus event.
-			textBox.Focus();
+			textBox.Focus(FocusState.Pointer);
 			e.Handled = true;
 		}
 

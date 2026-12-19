@@ -4,20 +4,20 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Media;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Win32;
-using Windows.System;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Data;
+using Microsoft.Windows.Storage.Pickers;
 
 using HashPad.Models;
 
 namespace HashPad.ViewModels;
 
-public class MainWindowViewModel : ObservableObject
+public partial class MainWindowViewModel : ObservableObject
 {
 	#region Property
 
@@ -34,6 +34,7 @@ public class MainWindowViewModel : ObservableObject
 	}
 	private string _sourceFilePath;
 
+	// Changed for migration.
 	public string ExpectedValue
 	{
 		get => _expectedValue;
@@ -42,15 +43,34 @@ public class MainWindowViewModel : ObservableObject
 			if (SetProperty(ref _expectedValue, value.Trim()))
 			{
 				IsExpectedValueLower = StringHelper.IsOverHalfLower(_expectedValue);
-				SetEnabled(_expectedValue);
-				UpdateHashValues();
-				CompareHashValues(_expectedValue);
+				_ = ThrottleExpectedValueAsync(value);
 			}
 		}
 	}
 	private string _expectedValue = null;
 
 	public static bool IsExpectedValueLower { get; private set; }
+
+	// Added for migration.
+	private CancellationTokenSource _cts;
+
+	// Added for migration.
+	private async Task ThrottleExpectedValueAsync(string value)
+	{
+		_cts?.Cancel();
+		_cts = new CancellationTokenSource();
+		try
+		{
+			await Task.Delay(TimeSpan.FromMilliseconds(200), _cts.Token);
+
+			SetEnabled(value);
+			UpdateHashValues();
+			CompareHashValues(value);
+		}
+		catch (TaskCanceledException)
+		{
+		}
+	}
 
 	public bool IsReading
 	{
@@ -65,12 +85,9 @@ public class MainWindowViewModel : ObservableObject
 	}
 	private bool _isReading;
 
-	public double ProgressRate
-	{
-		get => _progressRate;
-		set => SetProperty(ref _progressRate, value);
-	}
-	private double _progressRate = 0D;
+	// Changed for migration.
+	[ObservableProperty]
+	public partial double ProgressRate { get; set; } = 0D;
 
 	public bool IsSendToAdded
 	{
@@ -93,12 +110,9 @@ public class MainWindowViewModel : ObservableObject
 		IsSendToAdded = ShortcutHelper.Exists();
 	}
 
-	public bool IsUpdateAppAvailable
-	{
-		get => _isUpdateAppAvailable;
-		private set => SetProperty(ref _isUpdateAppAvailable, value);
-	}
-	private bool _isUpdateAppAvailable;
+	// Changed for migration.
+	[ObservableProperty]
+	public partial bool IsUpdateAppAvailable { get; private set; }
 
 	public bool CanUpdateApp
 	{
@@ -111,16 +125,16 @@ public class MainWindowViewModel : ObservableObject
 	}
 	private bool _canUpdateApp = true;
 
-	public string UpdateAppMessage
-	{
-		get => _updateAppMessage;
-		private set => SetProperty(ref _updateAppMessage, value);
-	}
-	private string _updateAppMessage;
+	// Changed for migration.
+	[ObservableProperty]
+	public partial string UpdateAppMessage { get; private set; }
 
 	#endregion
 
 	public IReadOnlyCollection<HashViewModel> Hashes { get; }
+
+	// Added for migration.
+	public CollectionViewSource HashGroupsSource { get; }
 
 	public Settings Settings { get; } = new();
 
@@ -167,17 +181,36 @@ public class MainWindowViewModel : ObservableObject
 		return types;
 	}
 
+	// Added for migration.
+	private readonly DispatcherQueue _queue;
+
+	// Changed for migration.
 	public MainWindowViewModel(IReadOnlyCollection<HashType> types)
 	{
 		if (types is not { Count: > 0 })
 			throw new ArgumentNullException(nameof(types));
 
-		Hashes = types.Select(x => new HashViewModel(x)).ToArray();
+		// In WinUI 3, PropertyChanged for properties bound to view must be raised on UI thread.
+		_queue = DispatcherQueue.GetForCurrentThread();
+
+		Hashes = types.Select(x => new HashViewModel(_queue, x)).ToArray();
 
 		foreach (var h in Hashes)
 			h.PropertyChanged += OnHashPropertyChanged;
 
 		SetEnabled();
+
+		var groups = Hashes
+			.GroupBy(x => x.HashFunction)
+			.Select(y => new HashViewModelGroup(y.Key, y))
+			.ToList();
+
+		HashGroupsSource = new CollectionViewSource
+		{
+			IsSourceGrouped = true,
+			ItemsPath = new PropertyPath(nameof(HashViewModelGroup.Items)),
+			Source = groups
+		};
 
 		CheckUpdateAppAvailableAsync().ContinueWith(x =>
 		{
@@ -236,14 +269,15 @@ public class MainWindowViewModel : ObservableObject
 
 	#region Operation Command
 
-	public IAsyncRelayCommand<IEnumerable<string>> CheckCommand => _checkCommand ??= new((paths) => CheckFileAsync(paths));
+	public IAsyncRelayCommand<IEnumerable<string>> CheckCommand => _checkCommand ??= new(paths => CheckFileAsync(paths));
 	private AsyncRelayCommand<IEnumerable<string>> _checkCommand;
 
 	public IAsyncRelayCommand BrowseCommand => _browseCommand ??= new(() => SelectFileAsync());
 	private AsyncRelayCommand _browseCommand;
 
-	public IRelayCommand ReadCommand => _readCommand ??= new(() => ReadClipboard());
-	private RelayCommand _readCommand;
+	// Changed for migration.
+	public IAsyncRelayCommand ReadCommand => _readCommand ??= new(() => ReadClipboardAsync());
+	private AsyncRelayCommand _readCommand;
 
 	public IAsyncRelayCommand ComputeCommand => _computeCommand ??= new(() => ComputeHashValuesAsync(), () => CanCompute);
 	private AsyncRelayCommand _computeCommand;
@@ -253,12 +287,13 @@ public class MainWindowViewModel : ObservableObject
 
 	#endregion
 
+	// Changed for migration.
 	private async Task CheckFileAsync(IEnumerable<string> paths)
 	{
 		var filePath = paths?.FirstOrDefault(x => File.Exists(x));
 		if (filePath is null)
 		{
-			var filePaths = PathHelper.Restore(paths.ToArray());
+			var filePaths = PathHelper.Restore(paths?.ToArray());
 			if (filePaths is { Length: 1 })
 			{
 				filePath = filePaths.Single();
@@ -272,28 +307,39 @@ public class MainWindowViewModel : ObservableObject
 			await ComputeHashValuesAsync();
 	}
 
+	// Changed for migration.
 	private async Task SelectFileAsync()
 	{
 		var initialFolder = !string.IsNullOrWhiteSpace(SourceFilePath)
 			? Path.GetDirectoryName(SourceFilePath)
 			: Settings.LastSourceFolderPath;
 
-		var ofd = new OpenFileDialog { InitialDirectory = initialFolder };
-		if (ofd.ShowDialog(Application.Current.MainWindow) is not true)
+		var windowId = ((App)App.Current).MainWindow.AppWindow.Id;
+		var picker = new FileOpenPicker(windowId)
+		{
+			SuggestedStartFolder = initialFolder,
+			SuggestedStartLocation = PickerLocationId.Desktop,
+			FileTypeFilter = { "*" },
+		};
+
+		var result = await picker.PickSingleFileAsync();
+		if (result is null)
 			return;
 
-		SourceFilePath = ofd.FileName;
+		SourceFilePath = result.Path;
 
 		if (Settings.ComputesAutomatically)
 			await ComputeHashValuesAsync();
 	}
 
-	private void ReadClipboard()
+	// Changed for migration.
+	private async Task ReadClipboardAsync()
 	{
-		if (ClipboardHelper.TryReadHexText(out string text) &&
-			HashTypeHelper.TryGetHashType(text.Trim().Length, (OsVersion.Is11Build26100OrGreater && Settings.PrefersSha3), out _))
+		var (success, value) = await ClipboardHelper.ReadHexTextAsync();
+		if (success &&
+			HashTypeHelper.TryGetHashType(value.Trim().Length, (OsVersion.Is11Build26100OrGreater && Settings.PrefersSha3), out _))
 		{
-			ExpectedValue = text;
+			ExpectedValue = value;
 		}
 	}
 
@@ -313,13 +359,14 @@ public class MainWindowViewModel : ObservableObject
 			_computeTokenSource.Cancel();
 	}
 
+	// Changed for migration.
 	private async Task ComputeHashValuesAsync()
 	{
 		if (!File.Exists(SourceFilePath))
 			return;
 
 		if (string.IsNullOrWhiteSpace(ExpectedValue) && Settings.ReadsAutomatically)
-			ReadClipboard();
+			await ReadClipboardAsync();
 
 		ClearHashValues();
 
@@ -342,7 +389,7 @@ public class MainWindowViewModel : ObservableObject
 				}
 			}
 
-			SystemSounds.Asterisk.Play();
+			MessageSound.Asterisk.Play();
 		}
 		catch (Exception ex)
 		{
@@ -374,30 +421,26 @@ public class MainWindowViewModel : ObservableObject
 		Parallel.ForEach(Hashes, h => h.Compare(expectedValue));
 	}
 
-	#region Miscellaneous Command
+	// Changed for migration.
+	public void OpenSite() => _ = OpenUrlAsync(Properties.Resources.SiteUrl);
+	public void OpenLicense() => _ = OpenUrlAsync(Properties.Resources.LicenseUrl);
 
-	public IAsyncRelayCommand OpenSiteCommand => _openSiteCommand ??= new(() => OpenUrlAsync(Properties.Resources.SiteUrl));
-	private AsyncRelayCommand _openSiteCommand;
-
-	public IAsyncRelayCommand OpenLicenseCommand => _openLicenseCommand ??= new(() => OpenUrlAsync(Properties.Resources.LicenseUrl));
-	private AsyncRelayCommand _openLicenseCommand;
+	private static Task OpenUrlAsync(string url) => Windows.System.Launcher.LaunchUriAsync(new Uri(url)).AsTask();
 
 	public IAsyncRelayCommand UpdateAppCommand => _updateAppCommand ??= new(() => UpdateAppAsync(), () => CanUpdateApp);
 	private AsyncRelayCommand _updateAppCommand;
 
-	#endregion
-
-	private static Task OpenUrlAsync(string url) => Launcher.LaunchUriAsync(new Uri(url)).AsTask();
-
 	private Task<bool> CheckUpdateAppAvailableAsync() => StoreHelper.CheckUpdateAsync();
 
+	// Changed for migration.
 	private async Task UpdateAppAsync()
 	{
 		try
 		{
 			CanUpdateApp = false;
 
-			var updateTask = StoreHelper.ProceedUpdateAsync(Application.Current.MainWindow);
+			var windowId = ((App)App.Current).MainWindow.AppWindow.Id;
+			var updateTask = StoreHelper.ProceedUpdateAsync(windowId);
 			await Task.WhenAll(Task.Delay(TimeSpan.FromSeconds(2)), updateTask);
 
 			var (_, message) = await updateTask;
@@ -406,6 +449,23 @@ public class MainWindowViewModel : ObservableObject
 		finally
 		{
 			CanUpdateApp = true;
+		}
+	}
+
+	// Added for migration.
+	public string Configuration
+	{
+		get
+		{
+#if PACKAGED_DEBUG // Packaged-Debug is set to match DEBUG as well.
+			return "Packaged-Debug";
+#elif DEBUG
+			return "Debug";
+#elif PACKAGED_RELEASE
+			return $"Packaged-Release{(System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported ? "" : " AOT")}";
+#else
+			return "Release";
+#endif
 		}
 	}
 }

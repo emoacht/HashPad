@@ -7,7 +7,7 @@ namespace HashPad.Models;
 /// <summary>
 /// Wrapper class for <see cref="System.IO.Hashing.Crc32"/>
 /// </summary>
-internal sealed class Crc32 : HashAlgorithm
+internal sealed partial class Crc32 : HashAlgorithm
 {
 	private readonly System.IO.Hashing.Crc32 _crc;
 

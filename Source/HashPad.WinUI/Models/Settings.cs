@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace HashPad.Models;
 
-public class Settings : ObservableObject
+public partial class Settings : ObservableObject
 {
 	public bool ComputesAutomatically
 	{
@@ -25,6 +25,14 @@ public class Settings : ObservableObject
 		set => SetValue(ref _prefersSha3, value);
 	}
 	private bool _prefersSha3;
+
+	// Added for migration.
+	public bool PrefersEnglish
+	{
+		get => GetValue(ref _prefersEnglish);
+		set => SetValue(ref _prefersEnglish, value);
+	}
+	private bool _prefersEnglish;
 
 	internal string LastSourceFolderPath
 	{
@@ -52,10 +60,14 @@ public class Settings : ObservableObject
 		return storage;
 	}
 
+	// Changed for migration.
 	private void SetValue<T>(ref T storage, T value, [CallerMemberName] string propertyName = null)
 	{
-		if (SetProperty(ref storage, value, propertyName) && IsPersistent)
+		if (IsPersistent)
+		{
 			SettingsAccessor.SetValue(value, propertyName);
+			SetProperty(ref storage, value, propertyName);
+		}
 	}
 
 	#endregion

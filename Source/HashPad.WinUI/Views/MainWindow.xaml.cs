@@ -1,157 +1,153 @@
 ﻿using System;
-using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
-using System.Windows;
-using System.Windows.Data;
-using System.Windows.Input;
+using Microsoft.UI.Composition.SystemBackdrops;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Windows.ApplicationModel.DataTransfer;
 
 using HashPad.ViewModels;
-using HashPad.Views.Converters;
 
 namespace HashPad.Views;
 
 public partial class MainWindow : Window
 {
-	#region Property
+	public MainWindowViewModel VM { get; } = new MainWindowViewModel();
 
-	public bool IsMenuOpen
-	{
-		get { return (bool)GetValue(IsMenuOpenProperty); }
-		set { SetValue(IsMenuOpenProperty, value); }
-	}
-	public static readonly DependencyProperty IsMenuOpenProperty =
-		DependencyProperty.Register(
-			"IsMenuOpen",
-			typeof(bool),
-			typeof(MainWindow),
-			new PropertyMetadata(
-				false,
-				(d, e) =>
-				{
-					if ((bool)e.NewValue)
-						((MainWindow)d)._mainWindowViewModel.Update();
-				}));
-
-	#endregion
-
-	private readonly MainWindowViewModel _mainWindowViewModel;
+	private readonly WindowSizeToContentHandler _sizeToContentHandler;
+	private readonly WindowTitleBarHandler _titleBarHandler;
 
 	public MainWindow()
 	{
-#if DEBUG
-		SetCulture("en");
-#endif
+		if (VM.Settings.PrefersEnglish)
+			SetCulture("en");
+
 		InitializeComponent();
 
-		_mainWindowViewModel = (MainWindowViewModel)this.DataContext;
+		AppWindow.SetIcon("Assets/Hash.ico");
 
-		this.SetBinding(
-			AllowDropProperty,
-			new Binding(nameof(MainWindowViewModel.IsReading))
-			{
-				Source = _mainWindowViewModel,
-				Mode = BindingMode.OneWay,
-				Converter = new BooleanInverseConverter()
-			});
+		SystemBackdrop = MicaController.IsSupported() ? new MicaBackdrop() : new DesktopAcrylicBackdrop();
 
-		this.Loaded += OnLoaded;
-		this.SizeChanged += OnSizeChanged;
-		this.Drop += OnDrop;
+		// Do initial resize.
+		WindowLocationHelper.MoveAndResize(this, RootGrid);
+
+		// Subsequent resizes are managed by handlers.
+		_sizeToContentHandler = WindowSizeToContentHandler.Attach(this, RootGrid);
+		_titleBarHandler = WindowTitleBarHandler.Attach(this, DragArea, CaptionButtonsArea);
+
+		RootGrid.Loaded += OnRootGridLoaded;
+		RootGrid.DragOver += OnRootGridDragOver;
+		RootGrid.Drop += OnRootGridDrop;
+
+		DragArea.PointerPressed += OnNonMenuPainPointerPressed;
+		MainPain.PointerPressed += OnNonMenuPainPointerPressed;
+
+		// AppWindow.Closing may not fire.
+		this.Closed += OnClosed;
+
+		PrepareMenuAppTitle();
 	}
 
-	public override void OnApplyTemplate()
+	private async void OnRootGridLoaded(object sender, RoutedEventArgs e)
 	{
-		base.OnApplyTemplate();
+		var args = Environment.GetCommandLineArgs().Skip(1); // The first element is this executable file path.
+		await VM.CheckCommand.ExecuteAsync(args);
+	}
 
-		WindowPainter.SetWindowCorners(this, CornerPreference.Round);
+	#region Drag & drop event handlers
 
-		if (WindowPainter.SetMicaBackground(this))
+	private void OnRootGridDragOver(object sender, DragEventArgs e)
+	{
+		e.AcceptedOperation = DataPackageOperation.Copy;
+	}
+
+	private async void OnRootGridDrop(object sender, DragEventArgs e)
+	{
+		if (e.DataView.Contains(StandardDataFormats.StorageItems))
 		{
-			this.Resources["App.BackgroundColor"] = this.Resources["App.BackgroundColor.Mica"];
+			var items = await e.DataView.GetStorageItemsAsync();
+			await VM.CheckCommand.ExecuteAsync(items?.Select(x => x.Path));
 		}
-
-		this.TitleBar.MouseDown += (_, e) =>
-		{
-			e.Handled = true;
-
-			if (IsMenuOpen)
-				IsMenuOpen = false;
-			else if (Mouse.LeftButton == MouseButtonState.Pressed)
-			{
-				// Prevent Aero Snap.
-				this.ResizeMode = ResizeMode.NoResize;
-
-				this.DragMove();
-			}
-		};
-		this.TitleBar.MouseUp += (_, _) =>
-		{
-			this.ResizeMode = ResizeMode.CanResize;
-		};
-		// Handle MouseLeave event because MouseUp event may not fire.
-		this.TitleBar.MouseLeave += (_, _) =>
-		{
-			this.ResizeMode = ResizeMode.CanResize;
-		};
-
-		this.MenuPain.MouseDown += (_, e) => { e.Handled = true; };
-		this.MouseDown += (_, e) => { IsMenuOpen = false; };
 	}
 
-	protected override void OnClosing(CancelEventArgs e)
+	#endregion
+
+	#region Caption buttons click event handlers
+
+	private void OnNonMenuPainPointerPressed(object sender, PointerRoutedEventArgs e)
 	{
-		base.OnClosing(e);
-
-		_mainWindowViewModel.Close();
-
-		WindowHelper.SaveWindowLocation(this);
-	}
-
-	private async void OnLoaded(object sender, RoutedEventArgs e)
-	{
-		var args = Environment.GetCommandLineArgs().Skip(1).ToArray(); // The first element is this executable file path.
-
-		WindowHelper.SetWindowLocation(this, args.Any());
-
-		await _mainWindowViewModel.CheckCommand.ExecuteAsync(args);
-	}
-
-	private void OnSizeChanged(object sender, SizeChangedEventArgs e)
-	{
-		if (e.HeightChanged && (Mouse.LeftButton != MouseButtonState.Pressed)) // Not being dragged
-			WindowHelper.EnsureWindowLocation(this, e.NewSize);
-	}
-
-	private async void OnDrop(object sender, DragEventArgs e)
-	{
-		var paths = ((DataObject)e.Data).GetFileDropList().Cast<string>();
-
-		await _mainWindowViewModel.CheckCommand.ExecuteAsync(paths);
+		MenuPain.Visibility = Visibility.Collapsed;
 	}
 
 	private void Menu_Click(object sender, RoutedEventArgs e)
 	{
-		IsMenuOpen = !IsMenuOpen;
+		switch (MenuPain.Visibility)
+		{
+			case Visibility.Visible:
+				MenuPain.Visibility = Visibility.Collapsed;
+				DevPain.Visibility = Visibility.Collapsed;
+				break;
+
+			case Visibility.Collapsed:
+				MenuPain.Visibility = Visibility.Visible;
+				VM.Update();
+				break;
+		}
 	}
 
+	[WinRT.DynamicWindowsRuntimeCast(typeof(OverlappedPresenter))]
 	private void Minimize_Click(object sender, RoutedEventArgs e)
 	{
-		this.WindowState = WindowState.Minimized;
+		if (this.AppWindow.Presenter is OverlappedPresenter presenter)
+			presenter.Minimize();
 	}
 
-	private void Close_Click(object sender, RoutedEventArgs e)
+	private void Close_Click(object sender, RoutedEventArgs e) => this.Close();
+
+	#endregion
+
+	private void OnClosed(object sender, WindowEventArgs args)
 	{
-		this.Close();
+		WindowLocationHelper.Save(this);
+		VM.Close();
+		_sizeToContentHandler?.Dispose();
+		_titleBarHandler?.Dispose();
+	}
+
+	#region Dev
+
+	private void PrepareMenuAppTitle()
+	{
+		MenuAppTitle.PointerPressed += OnMenuAppTitlePointerPressed;
+	}
+
+	private int _count = 0;
+	private const int _requiredCount = 3;
+
+	private void OnMenuAppTitlePointerPressed(object sender, PointerRoutedEventArgs e)
+	{
+		if (++_count >= _requiredCount)
+		{
+			_count = 0;
+			DevPain.Visibility = Visibility.Visible;
+		}
 	}
 
 	private static void SetCulture(string cultureName)
 	{
-		var culture = System.Globalization.CultureInfo.GetCultures(System.Globalization.CultureTypes.AllCultures)
-			.FirstOrDefault(x => x.Name == cultureName);
-		if (culture is null)
-			return;
+		try
+		{
+			var culture = CultureInfo.GetCultureInfo(cultureName, predefinedOnly: true);
 
-		System.Threading.Thread.CurrentThread.CurrentCulture = culture;
-		System.Threading.Thread.CurrentThread.CurrentUICulture = culture;
+			System.Threading.Thread.CurrentThread.CurrentCulture = culture;
+			System.Threading.Thread.CurrentThread.CurrentUICulture = culture;
+		}
+		catch (CultureNotFoundException)
+		{
+		}
 	}
+
+	#endregion
 }

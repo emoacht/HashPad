@@ -1,45 +1,46 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows10.0.26100.0</TargetFramework>
-    <SupportedOSPlatformVersion>10.0.17134.0</SupportedOSPlatformVersion>
-    <UseWPF>true</UseWPF>
-    <ApplicationIcon>Resources\Hash.ico</ApplicationIcon>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <UseWinUI>true</UseWinUI>
+    <ApplicationIcon>Assets\Hash.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <RootNamespace>HashPad</RootNamespace>
     <AssemblyName>HashPad</AssemblyName>
-    <AssemblyTitle>Hash Pad</AssemblyTitle>
+    <AssemblyTitle>Hash Pad WinUI</AssemblyTitle>
     <Version>2.15.0</Version>
     <Authors>emoacht</Authors>
-    <Product>Hash Pad</Product>
+    <Product>Hash Pad WinUI</Product>
     <Copyright>Copyright © 2015 emoacht</Copyright>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/emoacht/HashPad</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/emoacht/HashPad</RepositoryUrl>
+    <Platforms>x86;x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
+    <Configurations>Debug;Release;Packaged-Debug;Packaged-Release</Configurations>
+    <LangVersion>preview</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CsWinRTAotWarningLevel>3</CsWinRTAotWarningLevel>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="!$(Configuration.StartsWith('Packaged'))">
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)'=='Packaged-Debug'">
+    <DefineConstants>$(DefineConstants);DEBUG;TRACE</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Resources\Hash.ico" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Resource Include="Resources\Hash.ico" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <COMReference Include="IWshRuntimeLibrary.dll">
-      <WrapperTool>tlbimp</WrapperTool>
-      <VersionMinor>0</VersionMinor>
-      <VersionMajor>1</VersionMajor>
-      <Guid>f935dc20-1cf0-11d0-adb9-00c04fd58a0b</Guid>
-      <Lcid>0</Lcid>
-      <Isolated>false</Isolated>
-    </COMReference>
+    <Content Update="Assets\Hash.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Windows.CsWinRT" Version="2.3.1" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
     <PackageReference Include="System.IO.Hashing" Version="8.0.0" />
   </ItemGroup>
 
@@ -49,18 +50,6 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-    <Compile Update="Views\MainWindow.xaml.cs">
-      <SubType>Code</SubType>
-      <DependentUpon>MainWindow.xaml</DependentUpon>
-    </Compile>
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Update="Properties\Resources.resx">
-      <Generator>PublicResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
     <EmbeddedResource Update="Properties\Resources.de-DE.resx">
       <SubType>Designer</SubType>
       <DependentUpon>Resources.resx</DependentUpon>
@@ -68,6 +57,10 @@
     <EmbeddedResource Update="Properties\Resources.ja-JP.resx">
       <SubType>Designer</SubType>
       <DependentUpon>Resources.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Update="Properties\Resources.zh-Hans.resx">
       <SubType>Designer</SubType>
@@ -79,17 +72,12 @@
     </EmbeddedResource>
   </ItemGroup>
 
-  <ItemGroup>
-    <Page Update="Views\Chrome.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Views\MainWindow.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-  </ItemGroup>
-
-  <ItemGroup>
-    <InternalsVisibleTo Include="HashPad.Test" />
-  </ItemGroup>
-
+  <!-- Publish Properties -->
+  <PropertyGroup Condition="$(Configuration.EndsWith('Release')) and '$(Platform)'=='x86'">
+    <PublishReadyToRun>True</PublishReadyToRun>
+    <PublishTrimmed>True</PublishTrimmed>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(Configuration.EndsWith('Release')) and '$(Platform)'!='x86'">
+    <PublishAot>True</PublishAot>
+  </PropertyGroup>
 </Project>

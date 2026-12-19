@@ -1,19 +1,19 @@
 ﻿using System;
 using System.Reflection;
-using System.Text.RegularExpressions;
 
 namespace HashPad.Models;
 
 public static class ProductInfo
 {
+	// Changed for migration.
 	static ProductInfo()
 	{
-		var assembly = Assembly.GetExecutingAssembly();
+		var assembly = typeof(ProductInfo).Assembly;
 
 		Version = assembly.GetName().Version;
 		Product = assembly.GetAttribute<AssemblyProductAttribute>().Product;
 		Title = assembly.GetAttribute<AssemblyTitleAttribute>().Title;
-		Location = Regex.Replace(assembly.Location, @"\.dll$", ".exe");
+		Location = Environment.ProcessPath ?? string.Empty;
 	}
 
 	public static Version Version { get; }

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Linq;
-using System.Windows.Shell;
 
+using HashPad.Models.Shell;
 using HashPad.Properties;
 
 namespace HashPad.Models;
@@ -50,22 +50,23 @@ internal class ShortcutManager
 	private static void SetAddJumpList() => SetJumpList(Resources.JumpAdd, Resources.JumpAddDescription, AddOption);
 	private static void SetRemoveJumpList() => SetJumpList(Resources.JumpRemove, Resources.JumpRemoveDescription, RemoveOption);
 
+	// Changed for migration.
 	private static void SetJumpList(string title, string description, string arguments)
 	{
+		if (string.IsNullOrWhiteSpace(title))
+			throw new ArgumentNullException(nameof(title), "Title cannot be null or whitespace.");
+
 		var (_, executablePath, aliasPath) = ShortcutHelper.GetNamePaths();
 
-		JumpTask GetJumpTask() => new()
+		var jumpList = new ShellJumpList();
+		jumpList.AddTask(new ShellJumpTask
 		{
 			Title = title,
 			Description = description,
+			TargetPath = (aliasPath ?? executablePath),
 			Arguments = arguments,
-			ApplicationPath = (aliasPath ?? executablePath),
-			IconResourcePath = executablePath,
-			IconResourceIndex = 0
-		};
-
-		var jumpList = new JumpList();
-		jumpList.JumpItems.Add(GetJumpTask());
+			IconLocation = (executablePath, 0),
+		});
 		jumpList.Apply();
 	}
 }
