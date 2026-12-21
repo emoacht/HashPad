@@ -413,6 +413,12 @@
 									Visibility="Collapsed">
 							<TextBlock Text="{x:Bind views:Converter.Format('[{0}]', VM.Configuration)}"/>
 							<CheckBox MinHeight="0" Margin="4,8,4,0"
+								  Visibility="{x:Bind models:Settings.IsPersistent}"
+								  VerticalContentAlignment="Top"
+								  IsChecked="{x:Bind VM.Settings.PrefersAcrylic, Mode=TwoWay}">
+								<TextBlock Text="Prefer Acrylic"/>
+							</CheckBox>
+							<CheckBox MinHeight="0" Margin="4,8,4,0"
 									  Visibility="{x:Bind models:Settings.IsPersistent}"
 									  VerticalContentAlignment="Top"
 									  IsChecked="{x:Bind VM.Settings.PrefersEnglish, Mode=TwoWay}">

@@ -28,7 +28,9 @@ public partial class MainWindow : Window
 
 		AppWindow.SetIcon("Assets/Hash.ico");
 
-		SystemBackdrop = MicaController.IsSupported() ? new MicaBackdrop() : new DesktopAcrylicBackdrop();
+		SystemBackdrop = (!MicaController.IsSupported() || VM.Settings.PrefersAcrylic)
+			? new DesktopAcrylicBackdrop()
+			: new MicaBackdrop();
 
 		// Do initial resize.
 		WindowLocationHelper.MoveAndResize(this, RootGrid);

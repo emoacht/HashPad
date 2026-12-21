@@ -27,6 +27,14 @@ public partial class Settings : ObservableObject
 	private bool _prefersSha3;
 
 	// Added for migration.
+	public bool PrefersAcrylic
+	{
+		get => GetValue(ref _prefersAcrylic);
+		set => SetValue(ref _prefersAcrylic, value);
+	}
+	private bool _prefersAcrylic;
+
+	// Added for migration.
 	public bool PrefersEnglish
 	{
 		get => GetValue(ref _prefersEnglish);
