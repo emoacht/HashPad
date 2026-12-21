@@ -80,8 +80,7 @@
 					<!-- Icon -->
 					<Image VerticalAlignment="Center"
 						   Source="ms-appx:///Assets/Hash.ico"
-						   Width="16" Height="16"
-						   Margin="6,0,3,0"/>
+						   Width="16" Height="16" Margin="6,0,3,0"/>
 
 					<!-- Title -->
 					<TextBlock VerticalAlignment="Center"
@@ -100,9 +99,9 @@
 						<!-- Setting properties of each Button is to avoid PointerDownThemeAnimation animation. -->
 						<Button Width="40" VerticalAlignment="Stretch"
 								CornerRadius="0"
-								Padding="0"
 								BorderThickness="0"
 								Background="Transparent"
+								Padding="0"
 								Click="Menu_Click">
 							<FontIcon Glyph="&#xE700;" FontFamily="{ThemeResource SymbolThemeFontFamily}"
 									  FontSize="14"/>
@@ -112,9 +111,9 @@
 					<!-- Minimize -->
 					<Button Width="40" VerticalAlignment="Stretch"
 							CornerRadius="0"
-							Padding="0"
 							BorderThickness="0"
 							Background="Transparent"
+							Padding="0"
 							Click="Minimize_Click">
 						<FontIcon Glyph="&#xE921;" FontFamily="{ThemeResource SymbolThemeFontFamily}"
 								  FontSize="10"/>
@@ -123,9 +122,9 @@
 					<!-- Close -->
 					<Button Width="40" VerticalAlignment="Stretch"
 							CornerRadius="0"
-							Padding="0"
-							Background="Transparent"
 							BorderThickness="0"
+							Background="Transparent"
+							Padding="0"
 							Click="Close_Click">
 						<Button.Resources>
 							<SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#C42B1C"/>
@@ -140,24 +139,29 @@
 			</Grid>
 
 			<Grid Grid.Row="1">
-				<StackPanel x:Name="MainPain">
-					<StackPanel.Resources>
+				<Grid x:Name="MainPain">
+					<Grid.Resources>
 						<Style TargetType="TextBlock">
 							<Setter Property="FontSize" Value="13"/>
 						</Style>
-					</StackPanel.Resources>
+					</Grid.Resources>
+					<Grid.RowDefinitions>
+						<RowDefinition Height="Auto"/>
+						<RowDefinition/>
+					</Grid.RowDefinitions>
 
-					<StackPanel>
+					<StackPanel Grid.Row="0">
 						<StackPanel>
 							<!-- File Path -->
 							<TextBlock Margin="12,0,0,2"
 									   Text="{x:Bind properties:Resources.FilePath}"/>
 							<TextBox Margin="10,0"
-									 IsReadOnly="True" TextWrapping="Wrap"
+									 IsReadOnly="True"
+									 TextWrapping="Wrap"
 									 Text="{x:Bind VM.SourceFilePath, Mode=OneWay}"
 									 IsEnabled="{x:Bind views:Converter.Inverted(VM.IsReading), Mode=OneWay}"/>
-							<Button Margin="10,-1,10,0" HorizontalAlignment="Right"
-									Style="{StaticResource AncillaryButtonStyle}"
+							<Button Style="{StaticResource AncillaryButtonStyle}"
+									Margin="10,-1,10,0" HorizontalAlignment="Right"
 									Content="{x:Bind properties:Resources.Browse}"
 									Command="{x:Bind VM.BrowseCommand}"
 									IsEnabled="{x:Bind views:Converter.Inverted(VM.IsReading), Mode=OneWay}"/>
@@ -170,16 +174,24 @@
 							<TextBox Margin="10,0"
 									 FontFamily="Consolas" FontSize="13" TextWrapping="Wrap"
 									 Text="{x:Bind VM.ExpectedValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-							<Button Margin="10,-1,10,8" HorizontalAlignment="Right"
-									Style="{StaticResource AncillaryButtonStyle}"
+							<Button Style="{StaticResource AncillaryButtonStyle}"
+									Margin="10,-1,10,8" HorizontalAlignment="Right"
 									Content="{x:Bind properties:Resources.Read}"
 									Command="{x:Bind VM.ReadCommand}"/>
 						</StackPanel>
 					</StackPanel>
 
-					<StackPanel Background="{StaticResource List.Background}">
+					<Grid Grid.Row="1"
+						  Background="{StaticResource List.Background}">
+						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto"/>
+							<RowDefinition/>
+							<RowDefinition Height="Auto"/>
+						</Grid.RowDefinitions>
+
 						<!-- Hash -->
-						<ListView x:Name="HashList"
+						<ListView Grid.Row="0"
+								  x:Name="HashList"
 								  Margin="0,2,0,0"
 								  ItemsSource="{x:Bind VM.HashGroupsSource.View}">
 							<ListView.Resources>
@@ -190,14 +202,15 @@
 								<GroupStyle>
 									<GroupStyle.HeaderTemplate>
 										<DataTemplate x:DataType="viewModels:HashViewModelGroup">
-											<ToggleButton Margin="0" BorderThickness="0"
+											<ToggleButton Margin="0"
+														  CornerRadius="0"
+														  BorderThickness="0"
 														  Background="Transparent"
 														  Padding="8,2"
-														  CornerRadius="0"
 														  FontSize="13"
+														  FontWeight="{x:Bind views:Converter.ToFontWeight(IsExpanded), Mode=OneWay}"
 														  Content="{x:Bind Name}"
-														  IsChecked="{x:Bind IsExpanded, Mode=TwoWay}"
-														  FontWeight="{x:Bind views:Converter.ToFontWeight(IsExpanded), Mode=OneWay}">
+														  IsChecked="{x:Bind IsExpanded, Mode=TwoWay}">
 												<ToggleButton.Resources>
 													<SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="Transparent"/>
 													<SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="Transparent"/>
@@ -219,7 +232,7 @@
 											<Setter Property="Template">
 												<Setter.Value>
 													<ControlTemplate TargetType="ListViewHeaderItem">
-														<ContentPresenter Padding="{TemplateBinding Padding}"
+														<ContentPresenter Padding="{TemplateBinding Padding}"																		  
 																		  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
 																		  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
 																		  Content="{TemplateBinding Content}"
@@ -237,17 +250,21 @@
 									<StackPanel Visibility="{x:Bind IsVisible, Mode=OneWay}">
 										<StackPanel Margin="12,0,10,0"
 													Orientation="Horizontal">
-											<CheckBox MinWidth="0" Margin="0"
+											<CheckBox MinWidth="0" MinHeight="24"
+													  Margin="{x:Bind views:Converter.TrueAndFalseToThickness(IsLast, IsTarget, 0,0,0,0, 0,0,0,4), Mode=OneWay}"
 													  HorizontalAlignment="Left" VerticalAlignment="Center"
+													  Padding="8,0"
+													  VerticalContentAlignment="Center"
 													  FontSize="13"
 													  Content="{x:Bind HashName}"
 													  IsEnabled="{x:Bind views:Converter.Inverted(IsReading), Mode=OneWay}"
 													  IsChecked="{x:Bind IsTarget, Mode=TwoWay}"/>
-											<Grid MinHeight="0" Margin="8,0,0,0"
+											<Grid MinHeight="0"
 												  HorizontalAlignment="Center" VerticalAlignment="Stretch"
 												  Background="{StaticResource Match.Background}"
-												  Visibility="{x:Bind views:Converter.ToVisibility(HasMatch,IsTarget), Mode=OneWay}">
-												<TextBlock Margin="10,0" VerticalAlignment="Center"
+												  Visibility="{x:Bind views:Converter.TrueAllToVisibility(HasMatch, IsTarget), Mode=OneWay}">
+												<TextBlock Margin="10,0,10,4"
+														   VerticalAlignment="Center"
 														   Foreground="{StaticResource Match.Foregroud}"
 														   FontWeight="Bold"
 														   Text="{x:Bind properties:Resources.Match}"/>
@@ -261,8 +278,9 @@
 													 Visibility="{x:Bind IsReading, Mode=OneWay}"
 													 Maximum="1"
 													 Value="{x:Bind ProgressRate, Mode=OneWay}"/>
-										<TextBox Margin="10,0,10,8"
-												 IsReadOnly="True" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap"
+										<TextBox Margin="{x:Bind views:Converter.ToThickness(IsLast, 10,0,10,2, 10,0,10,8), Mode=OneWay}"
+												 IsReadOnly="True"
+												 FontFamily="Consolas" FontSize="13" TextWrapping="Wrap"
 												 Text="{x:Bind HashValue, Mode=OneWay}"
 												 Visibility="{x:Bind IsTarget, Mode=OneWay}"
 												 controls:TextBoxProperty.SelectAllOnFocus="True"/>
@@ -298,7 +316,8 @@
 							</ListView.ItemContainerStyle>
 						</ListView>
 
-						<Grid Margin="10">
+						<Grid Grid.Row="2"
+							  Margin="10">
 							<Grid.ColumnDefinitions>
 								<ColumnDefinition Width="3*"/>
 								<ColumnDefinition Width="1*"/>
@@ -306,23 +325,23 @@
 
 							<!-- Compute -->
 							<Button Grid.Column="0"
-									HorizontalAlignment="Stretch"
 									Style="{StaticResource ActionButtonStyle}"
+									HorizontalAlignment="Stretch"
 									Content="{x:Bind properties:Resources.Compute}"
 									Command="{x:Bind VM.ComputeCommand}"/>
 
 							<!-- Stop -->
 							<Button Grid.Column="1"
 									x:Name="StopButton"
-									HorizontalAlignment="Stretch"
 									Style="{StaticResource ActionButtonStyle}"
+									Margin="{x:Bind views:Converter.ToThickness(StopButton.IsEnabled, -1,0,0,0, 0,0,0,0), Mode=OneWay}"
+									HorizontalAlignment="Stretch"
+									BorderThickness="{x:Bind views:Converter.ToThickness(StopButton.IsEnabled, 1,1,1,1, 0,1,1,1), Mode=OneWay}"
 									Content="{x:Bind properties:Resources.Stop}"
-									Command="{x:Bind VM.StopCommand}"
-									Margin="{x:Bind views:Converter.ToThickness(StopButton.IsEnabled, -1,0,0,0, 0,0,0,0)}"
-									BorderThickness="{x:Bind views:Converter.ToThickness(StopButton.IsEnabled, 1,1,1,1, 0,1,1,1)}"/>
+									Command="{x:Bind VM.StopCommand}"/>
 						</Grid>
-					</StackPanel>
-				</StackPanel>
+					</Grid>
+				</Grid>
 
 				<!-- Menu -->
 				<Grid x:Name="MenuPain"
@@ -330,6 +349,10 @@
 					  Background="{StaticResource Menu.Background}"
 					  Visibility="Collapsed">
 					<Grid.Resources>
+						<Style TargetType="CheckBox" BasedOn="{StaticResource DefaultCheckBoxStyle}">
+							<Setter Property="Margin" Value="0,4,0,0"/>
+							<Setter Property="FontSize" Value="12"/>
+						</Style>
 						<Style TargetType="TextBlock">
 							<Setter Property="FontSize" Value="12"/>
 						</Style>
@@ -342,41 +365,23 @@
 					</Grid.RowDefinitions>
 
 					<StackPanel Grid.Row="0"
-								Margin="8">
-						<CheckBox Margin="4"
-								  VerticalContentAlignment="Top"
-								  IsChecked="{x:Bind VM.IsSendToAdded, Mode=TwoWay}">
-							<TextBlock TextWrapping="Wrap"
-									   Text="{x:Bind properties:Resources.MenuAdd}"/>
-						</CheckBox>
+								Margin="12,2,12,0">
+						<CheckBox Content="{x:Bind properties:Resources.MenuAdd}"
+								  IsChecked="{x:Bind VM.IsSendToAdded, Mode=TwoWay}"/>
 
-						<CheckBox Margin="4"
-								  VerticalContentAlignment="Top"
+						<CheckBox Content="{x:Bind properties:Resources.MenuCompute}"
 								  Visibility="{x:Bind models:Settings.IsPersistent}"
-								  IsChecked="{x:Bind VM.Settings.ComputesAutomatically, Mode=TwoWay}">
-							<TextBlock TextWrapping="Wrap"
-									   Text="{x:Bind properties:Resources.MenuCompute}"/>
-						</CheckBox>
-
-						<CheckBox Margin="4"
-								  VerticalContentAlignment="Top"
+								  IsChecked="{x:Bind VM.Settings.ComputesAutomatically, Mode=TwoWay}"/>
+						<CheckBox Content="{x:Bind properties:Resources.MenuRead}"
 								  Visibility="{x:Bind models:Settings.IsPersistent}"
-								  IsChecked="{x:Bind VM.Settings.ReadsAutomatically, Mode=TwoWay}">
-							<TextBlock TextWrapping="Wrap"
-									   Text="{x:Bind properties:Resources.MenuRead}"/>
-						</CheckBox>
-
-						<CheckBox Margin="4"
-								  VerticalContentAlignment="Top"
+								  IsChecked="{x:Bind VM.Settings.ReadsAutomatically, Mode=TwoWay}"/>
+						<CheckBox Content="{x:Bind properties:Resources.MenuPrefer}"
 								  Visibility="{x:Bind models:Settings.IsPersistent}"
-								  IsChecked="{x:Bind VM.Settings.PrefersSha3, Mode=TwoWay}">
-							<TextBlock TextWrapping="Wrap"
-									   Text="{x:Bind properties:Resources.MenuPrefer}"/>
-						</CheckBox>
+								  IsChecked="{x:Bind VM.Settings.PrefersSha3, Mode=TwoWay}"/>
 					</StackPanel>
 
 					<StackPanel Grid.Row="2"
-								Margin="12,4,8,12">
+								Margin="12,10,12,12">
 						<TextBlock x:Name="MenuAppTitle"
 								   Text="{x:Bind models:ProductInfo.Title}"/>
 						<TextBlock>
@@ -412,18 +417,18 @@
 									Margin="0,4,0,0"
 									Visibility="Collapsed">
 							<TextBlock Text="{x:Bind views:Converter.Format('[{0}]', VM.Configuration)}"/>
-							<CheckBox MinHeight="0" Margin="4,8,4,0"
-								  Visibility="{x:Bind models:Settings.IsPersistent}"
-								  VerticalContentAlignment="Top"
-								  IsChecked="{x:Bind VM.Settings.PrefersAcrylic, Mode=TwoWay}">
-								<TextBlock Text="Prefer Acrylic"/>
-							</CheckBox>
-							<CheckBox MinHeight="0" Margin="4,8,4,0"
+							<CheckBox MinHeight="24"
+									  Padding="8,0"
+									  VerticalContentAlignment="Center"
+									  Content="Prefer Acrylic"
 									  Visibility="{x:Bind models:Settings.IsPersistent}"
-									  VerticalContentAlignment="Top"
-									  IsChecked="{x:Bind VM.Settings.PrefersEnglish, Mode=TwoWay}">
-								<TextBlock Text="Prefer English"/>
-							</CheckBox>
+									  IsChecked="{x:Bind VM.Settings.PrefersAcrylic, Mode=TwoWay}"/>
+							<CheckBox MinHeight="24"
+									  Padding="8,0"
+									  VerticalContentAlignment="Center"
+									  Content="Prefer English"
+									  Visibility="{x:Bind models:Settings.IsPersistent}"
+									  IsChecked="{x:Bind VM.Settings.PrefersEnglish, Mode=TwoWay}"/>
 						</StackPanel>
 					</StackPanel>
 				</Grid>

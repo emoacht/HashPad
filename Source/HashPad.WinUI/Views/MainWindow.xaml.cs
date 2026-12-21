@@ -46,10 +46,10 @@ public partial class MainWindow : Window
 		DragArea.PointerPressed += OnNonMenuPainPointerPressed;
 		MainPain.PointerPressed += OnNonMenuPainPointerPressed;
 
+		MenuAppTitle.PointerPressed += OnMenuAppTitlePointerPressed;
+
 		// AppWindow.Closing may not fire.
 		this.Closed += OnClosed;
-
-		PrepareMenuAppTitle();
 	}
 
 	private async void OnRootGridLoaded(object sender, RoutedEventArgs e)
@@ -81,6 +81,7 @@ public partial class MainWindow : Window
 	private void OnNonMenuPainPointerPressed(object sender, PointerRoutedEventArgs e)
 	{
 		MenuPain.Visibility = Visibility.Collapsed;
+		DevPain.Visibility = Visibility.Collapsed;
 	}
 
 	private void Menu_Click(object sender, RoutedEventArgs e)
@@ -113,17 +114,12 @@ public partial class MainWindow : Window
 	private void OnClosed(object sender, WindowEventArgs args)
 	{
 		WindowLocationHelper.Save(this);
-		VM.Close();
 		_sizeToContentHandler?.Dispose();
 		_titleBarHandler?.Dispose();
+		VM.Close();
 	}
 
 	#region Dev
-
-	private void PrepareMenuAppTitle()
-	{
-		MenuAppTitle.PointerPressed += OnMenuAppTitlePointerPressed;
-	}
 
 	private int _count = 0;
 	private const int _requiredCount = 3;
