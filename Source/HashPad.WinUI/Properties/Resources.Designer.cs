@@ -79,6 +79,15 @@ namespace HashPad.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Drop file to compute.
+        /// </summary>
+        internal static string DropFile {
+            get {
+                return ResourceManager.GetString("DropFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Expected Value.
         /// </summary>
         internal static string ExpectedValue {

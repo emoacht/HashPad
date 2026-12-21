@@ -63,6 +63,7 @@ public partial class MainWindow : Window
 	private void OnRootGridDragOver(object sender, DragEventArgs e)
 	{
 		e.AcceptedOperation = DataPackageOperation.Copy;
+		e.DragUIOverride.Caption = Properties.Resources.DropFile;
 	}
 
 	private async void OnRootGridDrop(object sender, DragEventArgs e)
