@@ -123,6 +123,9 @@
   <data name="Compute" xml:space="preserve">
     <value>Compute Hash Value</value>
   </data>
+  <data name="DropFile" xml:space="preserve">
+    <value>Drop file to compute</value>
+  </data>
   <data name="ExpectedValue" xml:space="preserve">
     <value>Expected Value</value>
   </data>
