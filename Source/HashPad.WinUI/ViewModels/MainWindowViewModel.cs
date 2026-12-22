@@ -295,11 +295,10 @@ public partial class MainWindowViewModel : ObservableObject
 		if (filePath is null)
 		{
 			var filePaths = PathHelper.Restore(paths?.ToArray());
-			if (filePaths is { Length: 1 })
-			{
-				filePath = filePaths.Single();
-			}
-			return;
+			if (filePaths is not { Length: 1 })
+				return;
+
+			filePath = filePaths.Single();
 		}
 
 		SourceFilePath = Path.GetFullPath(filePath);
