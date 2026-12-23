@@ -19,7 +19,7 @@ internal static class ClipboardHelper
 				var buffer = await content.GetTextAsync();
 				buffer = buffer?.Replace("-", string.Empty).Trim();
 				if (!string.IsNullOrEmpty(buffer)
-					&& buffer.All(x => IsHex(x)))
+					&& buffer.All(x => char.IsAsciiHexDigit(x)))
 				{
 					return (true, buffer);
 				}
@@ -30,7 +30,5 @@ internal static class ClipboardHelper
 			Debug.WriteLine($"Failed to read hexadecimal text from clipboard.\r\n{ex}");
 		}
 		return (false, null);
-
-		static bool IsHex(char c) => c is (>= '0' and <= '9') or (>= 'A' and <= 'F') or (>= 'a' and <= 'f');
 	}
 }

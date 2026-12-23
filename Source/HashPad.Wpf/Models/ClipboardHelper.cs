@@ -16,12 +16,10 @@ internal static class ClipboardHelper
 		if (string.IsNullOrEmpty(buffer))
 			return false;
 
-		if (!buffer.All(x => IsHex(x)))
+		if (!buffer.All(x => char.IsAsciiHexDigit(x)))
 			return false;
 
 		text = buffer;
 		return true;
-
-		static bool IsHex(char c) => c is (>= '0' and <= '9') or (>= 'A' and <= 'F') or (>= 'a' and <= 'f');
 	}
 }
