@@ -9,9 +9,9 @@
     <RootNamespace>HashPad</RootNamespace>
     <AssemblyName>HashPad</AssemblyName>
     <AssemblyTitle>Hash Pad WinUI</AssemblyTitle>
+    <Product>Hash Pad</Product>
     <Version>2.15.0</Version>
     <Authors>emoacht</Authors>
-    <Product>Hash Pad WinUI</Product>
     <Copyright>Copyright © 2015 emoacht</Copyright>
     <Platforms>x86;x64;ARM64</Platforms>
     <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
@@ -27,14 +27,12 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)'=='Packaged-Debug'">
-    <DefineConstants>$(DefineConstants);DEBUG;TRACE</DefineConstants>
+    <DefineConstants>$(DefineConstants);DEBUG</DefineConstants>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Content Update="Assets\Hash.ico">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Packaged-Release'">
+    <DefineConstants>$(DefineConstants);RELEASE</DefineConstants>
+    <Optimize>True</Optimize>
+  </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
