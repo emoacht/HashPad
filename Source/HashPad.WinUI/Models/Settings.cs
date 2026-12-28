@@ -35,12 +35,12 @@ public partial class Settings : ObservableObject
 	private bool _usesAcrylic;
 
 	// Added for migration.
-	public bool PrefersEnglish
+	public string LanguagePreference
 	{
-		get => GetValue(ref _prefersEnglish);
-		set => SetValue(ref _prefersEnglish, value);
+		get => GetValue(ref _languagePreference);
+		set => SetValue(ref _languagePreference, value);
 	}
-	private bool _prefersEnglish;
+	private string _languagePreference;
 
 	internal string LastSourceFolderPath
 	{

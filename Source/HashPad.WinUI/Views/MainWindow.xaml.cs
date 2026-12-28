@@ -23,8 +23,7 @@ public partial class MainWindow : Window
 
 	public MainWindow()
 	{
-		if (VM.Settings.PrefersEnglish)
-			SetCulture("en");
+		SetCulture(VM.Settings.LanguagePreference);
 
 		InitializeComponent();
 
@@ -159,6 +158,9 @@ public partial class MainWindow : Window
 
 	private static void SetCulture(string cultureName)
 	{
+		if (string.IsNullOrWhiteSpace(cultureName))
+			return;
+
 		try
 		{
 			var culture = CultureInfo.GetCultureInfo(cultureName, predefinedOnly: true);

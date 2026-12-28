@@ -187,6 +187,15 @@ namespace HashPad.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Language.
+        /// </summary>
+        internal static string MenuLanguage {
+            get {
+                return ResourceManager.GetString("MenuLanguage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Prefer SHA-3 over SHA-2 when detecting hash algorithm.
         /// </summary>
         internal static string MenuPreferSha3 {

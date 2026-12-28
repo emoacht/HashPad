@@ -159,6 +159,9 @@
   <data name="MenuCompute" xml:space="preserve">
     <value>Compute hash value automatically after file path is filled</value>
   </data>
+  <data name="MenuLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
   <data name="MenuPreferSha3" xml:space="preserve">
     <value>Prefer SHA-3 over SHA-2 when detecting hash algorithm</value>
   </data>
