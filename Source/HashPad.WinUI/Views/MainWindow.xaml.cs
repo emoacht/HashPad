@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using Microsoft.UI.Composition.SystemBackdrops;
@@ -8,6 +9,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.ApplicationModel.DataTransfer;
 
+using HashPad.Models;
 using HashPad.ViewModels;
 
 namespace HashPad.Views;
@@ -28,7 +30,9 @@ public partial class MainWindow : Window
 
 		AppWindow.SetIcon("Assets/Hash.ico");
 
-		SystemBackdrop = MicaController.IsSupported() ? new MicaBackdrop() : new DesktopAcrylicBackdrop();
+		SetSystemBackdrop();
+
+		VM.Settings.PropertyChanged += OnSettingsPropertyChanged;
 
 		// Do initial resize.
 		WindowLocationHelper.MoveAndResize(this, RootGrid);
@@ -48,6 +52,23 @@ public partial class MainWindow : Window
 		this.Closed += OnClosed;
 
 		PrepareMenuAppTitle();
+	}
+
+	private void SetSystemBackdrop()
+	{
+		SystemBackdrop = (!MicaController.IsSupported() || VM.Settings.UsesAcrylic)
+			? new DesktopAcrylicBackdrop()
+			: new MicaBackdrop();
+	}
+
+	private void OnSettingsPropertyChanged(object sender, PropertyChangedEventArgs e)
+	{
+		switch (e.PropertyName)
+		{
+			case nameof(Settings.UsesAcrylic):
+				SetSystemBackdrop();
+				break;
+		}
 	}
 
 	private async void OnRootGridLoaded(object sender, RoutedEventArgs e)

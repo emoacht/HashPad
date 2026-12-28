@@ -189,9 +189,9 @@ namespace HashPad.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Prefer SHA-3 over SHA-2 when detecting hash algorithm.
         /// </summary>
-        internal static string MenuPrefer {
+        internal static string MenuPreferSha3 {
             get {
-                return ResourceManager.GetString("MenuPrefer", resourceCulture);
+                return ResourceManager.GetString("MenuPreferSha3", resourceCulture);
             }
         }
         
@@ -201,6 +201,15 @@ namespace HashPad.Properties {
         internal static string MenuRead {
             get {
                 return ResourceManager.GetString("MenuRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use Acrylic background.
+        /// </summary>
+        internal static string MenuUseAcrylic {
+            get {
+                return ResourceManager.GetString("MenuUseAcrylic", resourceCulture);
             }
         }
         

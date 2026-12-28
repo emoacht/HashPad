@@ -371,7 +371,15 @@
 								  Visibility="{x:Bind models:Settings.IsPersistent}"
 								  IsChecked="{x:Bind VM.Settings.PrefersSha3, Mode=TwoWay}">
 							<TextBlock TextWrapping="Wrap"
-									   Text="{x:Bind properties:Resources.MenuPrefer}"/>
+									   Text="{x:Bind properties:Resources.MenuPreferSha3}"/>
+						</CheckBox>
+
+						<CheckBox Margin="4"
+								  VerticalContentAlignment="Top"
+								  Visibility="{x:Bind models:Settings.IsPersistent}"
+								  IsChecked="{x:Bind VM.Settings.UsesAcrylic, Mode=TwoWay}">
+							<TextBlock TextWrapping="Wrap"
+									   Text="{x:Bind properties:Resources.MenuUseAcrylic}"/>
 						</CheckBox>
 					</StackPanel>
 
