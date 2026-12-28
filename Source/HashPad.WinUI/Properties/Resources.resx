@@ -123,6 +123,9 @@
   <data name="Compute" xml:space="preserve">
     <value>Compute Hash Value</value>
   </data>
+  <data name="DropFile" xml:space="preserve">
+    <value>Drop file to compute</value>
+  </data>
   <data name="ExpectedValue" xml:space="preserve">
     <value>Expected Value</value>
   </data>
@@ -156,11 +159,17 @@
   <data name="MenuCompute" xml:space="preserve">
     <value>Compute hash value automatically after file path is filled</value>
   </data>
-  <data name="MenuPrefer" xml:space="preserve">
+  <data name="MenuLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="MenuPreferSha3" xml:space="preserve">
     <value>Prefer SHA-3 over SHA-2 when detecting hash algorithm</value>
   </data>
   <data name="MenuRead" xml:space="preserve">
     <value>Read clipboard automatically before computing hash value</value>
+  </data>
+  <data name="MenuUseAcrylic" xml:space="preserve">
+    <value>Use Acrylic background</value>
   </data>
   <data name="Read" xml:space="preserve">
     <value>Read Clipboard</value>

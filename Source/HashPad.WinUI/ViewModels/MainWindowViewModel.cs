@@ -194,6 +194,7 @@ public partial class MainWindowViewModel : ObservableObject
 		_queue = DispatcherQueue.GetForCurrentThread();
 
 		Hashes = types.Select(x => new HashViewModel(_queue, x)).ToArray();
+		Hashes.Last().IsLast = true;
 
 		foreach (var h in Hashes)
 			h.PropertyChanged += OnHashPropertyChanged;
@@ -294,11 +295,10 @@ public partial class MainWindowViewModel : ObservableObject
 		if (filePath is null)
 		{
 			var filePaths = PathHelper.Restore(paths?.ToArray());
-			if (filePaths is { Length: 1 })
-			{
-				filePath = filePaths.Single();
-			}
-			return;
+			if (filePaths is not { Length: 1 })
+				return;
+
+			filePath = filePaths.Single();
 		}
 
 		SourceFilePath = Path.GetFullPath(filePath);

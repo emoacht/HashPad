@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using Microsoft.UI.Composition.SystemBackdrops;
@@ -8,6 +9,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.ApplicationModel.DataTransfer;
 
+using HashPad.Models;
 using HashPad.ViewModels;
 
 namespace HashPad.Views;
@@ -21,14 +23,15 @@ public partial class MainWindow : Window
 
 	public MainWindow()
 	{
-		if (VM.Settings.PrefersEnglish)
-			SetCulture("en");
+		SetCulture(VM.Settings.LanguagePreference);
 
 		InitializeComponent();
 
 		AppWindow.SetIcon("Assets/Hash.ico");
 
-		SystemBackdrop = MicaController.IsSupported() ? new MicaBackdrop() : new DesktopAcrylicBackdrop();
+		SetSystemBackdrop();
+
+		VM.Settings.PropertyChanged += OnSettingsPropertyChanged;
 
 		// Do initial resize.
 		WindowLocationHelper.MoveAndResize(this, RootGrid);
@@ -44,10 +47,27 @@ public partial class MainWindow : Window
 		DragArea.PointerPressed += OnNonMenuPainPointerPressed;
 		MainPain.PointerPressed += OnNonMenuPainPointerPressed;
 
+		MenuAppTitle.PointerPressed += OnMenuAppTitlePointerPressed;
+
 		// AppWindow.Closing may not fire.
 		this.Closed += OnClosed;
+	}
 
-		PrepareMenuAppTitle();
+	private void SetSystemBackdrop()
+	{
+		SystemBackdrop = (!MicaController.IsSupported() || VM.Settings.UsesAcrylic)
+			? new DesktopAcrylicBackdrop()
+			: new MicaBackdrop();
+	}
+
+	private void OnSettingsPropertyChanged(object sender, PropertyChangedEventArgs e)
+	{
+		switch (e.PropertyName)
+		{
+			case nameof(Settings.UsesAcrylic):
+				SetSystemBackdrop();
+				break;
+		}
 	}
 
 	private async void OnRootGridLoaded(object sender, RoutedEventArgs e)
@@ -61,6 +81,7 @@ public partial class MainWindow : Window
 	private void OnRootGridDragOver(object sender, DragEventArgs e)
 	{
 		e.AcceptedOperation = DataPackageOperation.Copy;
+		e.DragUIOverride.Caption = Properties.Resources.DropFile;
 	}
 
 	private async void OnRootGridDrop(object sender, DragEventArgs e)
@@ -79,6 +100,7 @@ public partial class MainWindow : Window
 	private void OnNonMenuPainPointerPressed(object sender, PointerRoutedEventArgs e)
 	{
 		MenuPain.Visibility = Visibility.Collapsed;
+		DevPain.Visibility = Visibility.Collapsed;
 	}
 
 	private void Menu_Click(object sender, RoutedEventArgs e)
@@ -111,17 +133,12 @@ public partial class MainWindow : Window
 	private void OnClosed(object sender, WindowEventArgs args)
 	{
 		WindowLocationHelper.Save(this);
-		VM.Close();
 		_sizeToContentHandler?.Dispose();
 		_titleBarHandler?.Dispose();
+		VM.Close();
 	}
 
 	#region Dev
-
-	private void PrepareMenuAppTitle()
-	{
-		MenuAppTitle.PointerPressed += OnMenuAppTitlePointerPressed;
-	}
 
 	private int _count = 0;
 	private const int _requiredCount = 3;
@@ -137,6 +154,9 @@ public partial class MainWindow : Window
 
 	private static void SetCulture(string cultureName)
 	{
+		if (string.IsNullOrWhiteSpace(cultureName))
+			return;
+
 		try
 		{
 			var culture = CultureInfo.GetCultureInfo(cultureName, predefinedOnly: true);

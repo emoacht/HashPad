@@ -20,7 +20,7 @@ internal static class ShortcutHelper
 				aliasPath = path;
 		}
 
-		return ((ProductInfo.Title ?? ProductInfo.Product), ProductInfo.Location, aliasPath);
+		return ((ProductInfo.Product ?? ProductInfo.Title), ProductInfo.Location, aliasPath);
 	}
 
 	private static string GetShortcutPath(string name) =>

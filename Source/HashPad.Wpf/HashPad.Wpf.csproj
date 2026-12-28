@@ -10,9 +10,9 @@
     <RootNamespace>HashPad</RootNamespace>
     <AssemblyName>HashPad</AssemblyName>
     <AssemblyTitle>Hash Pad</AssemblyTitle>
+    <Product>Hash Pad</Product>
     <Version>2.15.0</Version>
     <Authors>emoacht</Authors>
-    <Product>Hash Pad</Product>
     <Copyright>Copyright © 2015 emoacht</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/emoacht/HashPad</PackageProjectUrl>

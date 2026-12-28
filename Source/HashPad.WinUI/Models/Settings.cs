@@ -27,12 +27,20 @@ public partial class Settings : ObservableObject
 	private bool _prefersSha3;
 
 	// Added for migration.
-	public bool PrefersEnglish
+	public bool UsesAcrylic
 	{
-		get => GetValue(ref _prefersEnglish);
-		set => SetValue(ref _prefersEnglish, value);
+		get => GetValue(ref _usesAcrylic);
+		set => SetValue(ref _usesAcrylic, value);
 	}
-	private bool _prefersEnglish;
+	private bool _usesAcrylic;
+
+	// Added for migration.
+	public string LanguagePreference
+	{
+		get => GetValue(ref _languagePreference);
+		set => SetValue(ref _languagePreference, value);
+	}
+	private string _languagePreference;
 
 	internal string LastSourceFolderPath
 	{

@@ -65,6 +65,9 @@ public partial class HashViewModel : ObservableObject
 	}
 	private bool _isVisible;
 
+	[ObservableProperty]
+	public partial bool IsLast { get; set; }
+
 	#endregion
 
 	// Added for migration.

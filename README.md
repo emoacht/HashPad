@@ -1,11 +1,11 @@
 ﻿# Hash Pad
 
-Hash Pad is a simple tool to compute and compare hash value including from Explorer's context menu. It is specially designed to complete hash check in the minimum steps.
+Hash Pad is a simple tool to compute and compare hash values, including from Explorer's context menu. It is specially designed for quick hash check with minimal steps.
 
-Currently, SHA-1, SHA-2 (256bit, 384bit, 512bit), SHA-3 (256bit, 384bit, 512bit, only on Windows 11 24H2), MD5, and CRC (32bit) are supported.
+Currently, SHA-1, SHA-2 (256bit, 384bit, 512bit), SHA-3 (256bit, 384bit, 512bit, only on Windows 11 24H2 or newer), MD5, and CRC (32bit) are supported.
 
-![Screenshot](Images/Screenshot_main_win10.png)<br>
-(DPI: 175%)
+![Screenshot](Images/Screenshot_main_win11_WinUI.png)<br>
+(DPI: 150%)
 
 Additonal languages:
 
@@ -50,10 +50,13 @@ To remove the shortcut of this app from `Send to` if you checked `Add to 'Send t
 
 ## History
 
+v3.0 2026-12-28
+
+ - Migrate to WinUI 3
+
 v2.15 2026-12-20
 
  - Add support of CRC-32. Thanks to @pizzzza19!
- - Migratrion to WinUI is underway.
 
 v2.14 2025-9-3
 

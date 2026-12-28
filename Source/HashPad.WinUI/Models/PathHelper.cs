@@ -3,23 +3,26 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 
 namespace HashPad.Models;
 
 internal static class PathHelper
 {
+	/// <summary>
+	/// Restores a file path that was split into fragments because it contains spaces and not
+	/// enclosed in quotes.
+	/// </summary>
 	public static string[] Restore(string[] fragments)
 	{
 		if (fragments is not { Length: > 0 })
 			return null;
 
 		var segments = string.Join("*", fragments).Split(Path.DirectorySeparatorChar);
-		if (segments.Length < 2) // root and (file path or folder path) 
+		if (segments.Length < 2) // root and (file path or folder path)
 			return null;
 
 		var root = segments[0];
-		if (!new Regex(@"^[a-zA-Z]:$").IsMatch(root))
+		if (!IsDriveRoot(root))
 			return null;
 
 		try
@@ -48,5 +51,7 @@ internal static class PathHelper
 					yield return filePath;
 			}
 		}
+
+		static bool IsDriveRoot(string root) => (root is { Length: 2 }) && char.IsAsciiLetter(root[0]) && (root[1] == ':');
 	}
 }
