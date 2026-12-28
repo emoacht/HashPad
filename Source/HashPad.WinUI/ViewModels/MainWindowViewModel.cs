@@ -194,6 +194,7 @@ public partial class MainWindowViewModel : ObservableObject
 		_queue = DispatcherQueue.GetForCurrentThread();
 
 		Hashes = types.Select(x => new HashViewModel(_queue, x)).ToArray();
+		Hashes.Last().IsLast = true;
 
 		foreach (var h in Hashes)
 			h.PropertyChanged += OnHashPropertyChanged;
