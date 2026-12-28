@@ -123,11 +123,26 @@
   <data name="Compute" xml:space="preserve">
     <value>计算Hash值</value>
   </data>
+  <data name="DropFile" xml:space="preserve">
+    <value>拖放要计算的文件</value>
+  </data>
   <data name="ExpectedValue" xml:space="preserve">
     <value>对比值</value>
   </data>
   <data name="FilePath" xml:space="preserve">
     <value>文件路径</value>
+  </data>
+  <data name="JumpAdd" xml:space="preserve">
+    <value>加入到 '发送到'</value>
+  </data>
+  <data name="JumpAddDescription" xml:space="preserve">
+    <value>加入到文件资源管理器右键菜单中的 '发送到'</value>
+  </data>
+  <data name="JumpRemove" xml:space="preserve">
+    <value>从 '发送到' 中删除</value>
+  </data>
+  <data name="JumpRemoveDescription" xml:space="preserve">
+    <value>从文件资源管理器右键菜单中的 '发送到' 中删除</value>
   </data>
   <data name="Match" xml:space="preserve">
     <value>匹配!</value>
@@ -138,8 +153,14 @@
   <data name="MenuCompute" xml:space="preserve">
     <value>填写文件路径后自动开始计算</value>
   </data>
+  <data name="MenuPreferSha3" xml:space="preserve">
+    <value>检测Hash算法时优先使用SHA-3而非SHA-2</value>
+  </data>
   <data name="MenuRead" xml:space="preserve">
     <value>计算Hash值前自动读取剪切板</value>
+  </data>
+  <data name="MenuUseAcrylic" xml:space="preserve">
+    <value>使用亚克力背景</value>
   </data>
   <data name="Read" xml:space="preserve">
     <value>读取剪切板</value>

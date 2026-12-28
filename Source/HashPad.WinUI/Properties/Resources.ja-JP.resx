@@ -123,6 +123,9 @@
   <data name="Compute" xml:space="preserve">
     <value>ハッシュ値を計算</value>
   </data>
+  <data name="DropFile" xml:space="preserve">
+    <value>計算するファイルをドロップ</value>
+  </data>
   <data name="ExpectedValue" xml:space="preserve">
     <value>期待値</value>
   </data>
@@ -155,6 +158,9 @@
   </data>
   <data name="MenuRead" xml:space="preserve">
     <value>ハッシュ値を計算する前に自動的にクリップボードから読む</value>
+  </data>
+  <data name="MenuUseAcrylic" xml:space="preserve">
+    <value>アクリル背景を使用する</value>
   </data>
   <data name="Read" xml:space="preserve">
     <value>クリップボードから読む</value>

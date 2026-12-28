@@ -123,11 +123,26 @@
   <data name="Compute" xml:space="preserve">
     <value>Hash-Wert berechnen</value>
   </data>
+  <data name="DropFile" xml:space="preserve">
+    <value>Zu berechnende Datei ablegen</value>
+  </data>
   <data name="ExpectedValue" xml:space="preserve">
     <value>Erwarteter Wert</value>
   </data>
   <data name="FilePath" xml:space="preserve">
     <value>Datei-Pfad</value>
+  </data>
+  <data name="JumpAdd" xml:space="preserve">
+    <value>Zu 'Senden an' hinzufügen</value>
+  </data>
+  <data name="JumpAddDescription" xml:space="preserve">
+    <value>Zu 'Senden an' im Kontextmenü des Explorers hinzufügen</value>
+  </data>
+  <data name="JumpRemove" xml:space="preserve">
+    <value>Aus 'Senden an' entfernen</value>
+  </data>
+  <data name="JumpRemoveDescription" xml:space="preserve">
+    <value>Aus 'Senden an' im Kontextmenü des Explorers entfernen</value>
   </data>
   <data name="Match" xml:space="preserve">
     <value>Treffer!</value>
@@ -138,8 +153,14 @@
   <data name="MenuCompute" xml:space="preserve">
     <value>Hash-Wert automatisch berechnen, nachdem der Datei-Pfad vorhanden ist</value>
   </data>
+  <data name="MenuPreferSha3" xml:space="preserve">
+    <value>Beim Erkennen des Hash-Algorithmus SHA-3 gegenüber SHA-2 bevorzugen</value>
+  </data>
   <data name="MenuRead" xml:space="preserve">
     <value>Zwischenablage vor der Berechnung des Hash-Wertes automatisch lesen</value>
+  </data>
+  <data name="MenuUseAcrylic" xml:space="preserve">
+    <value>Acryl-Hintergrund verwenden</value>
   </data>
   <data name="Read" xml:space="preserve">
     <value>Zwischenablage lesen</value>
